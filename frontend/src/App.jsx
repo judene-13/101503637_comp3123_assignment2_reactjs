@@ -1,4 +1,3 @@
-
 import {
     BrowserRouter,
     Routes,
@@ -6,19 +5,40 @@ import {
     Navigate
 } from 'react-router-dom';
 
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import Navbar from './components/Navbar';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
+import NotFound from './pages/NotFound';
+
+import './styles/main.css';
+
 function App() {
     return (
         <BrowserRouter>
-            <Routes>
-                <Route path="/" element={<Navigate to="/login" replace />} />
-                <Route path="/login" element={<h1>Login</h1>} />
-                <Route path="/signup" element={<h1>Signup</h1>} />
-                <Route path="/employees" element={<h1>Employees</h1>} />
-                <Route path="/employees/add" element={<h1>Add Employee</h1>} />
-                <Route path="/employees/:id" element={<h1>Employee Details</h1>} />
-                <Route path="/employees/:id/edit" element={<h1>Edit Employee</h1>} />
-                <Route path="*" element={<h1>Page Not Found</h1>} />
-            </Routes>
+            <AuthProvider>
+                <Navbar />
+
+                <Routes>
+                    <Route path="/" element={<Navigate to="/login" replace />} />
+
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/signup" element={<Signup />} />
+
+                    <Route element={<ProtectedRoute />}>
+                        <Route path="/employees" element={<div className="page-container"><h1>Employees</h1></div>} />
+
+                        <Route path="/employees/add" element={<div className="page-container"><h1>Add Employee</h1></div>} />
+
+                        <Route path="/employees/:id" element={<div className="page-container"><h1>Employee Details</h1></div>} />
+
+                        <Route path="/employees/:id/edit" element={<div className="page-container"><h1>Edit Employee</h1></div>} />
+                    </Route>
+
+                    <Route path="*" element={<NotFound />} />
+                </Routes>
+            </AuthProvider>
         </BrowserRouter>
     );
 }
