@@ -1,6 +1,13 @@
 
 const Employee = require('../models/Employee');
-const { validationResult, matchedData } = require('express-validator');
+const {
+    validationResult,
+    matchedData
+} = require('express-validator');
+
+const escapeRegex = (text) => {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+};
 
 const createEmployee = async (req, res) => {
     try {
@@ -13,7 +20,9 @@ const createEmployee = async (req, res) => {
             });
         }
 
-        const employeeData = matchedData(req);
+        const employeeData = matchedData(req, {
+            locations: ['body']
+        });
 
         const employee = new Employee({
             ...employeeData,
@@ -46,6 +55,53 @@ const getEmployees = async (req, res) => {
     } catch (error) {
         console.error('Get employees failed:', error.message);
         res.status(500).json({ message: 'Server error' });
+    }
+};
+
+const searchEmployees = async (req, res) => {
+    try {
+        const errors = validationResult(req);
+
+        if (!errors.isEmpty()) {
+            return res.status(400).json({
+                message: 'Invalid search information',
+                errors: errors.array()
+            });
+        }
+
+        const searchData = matchedData(req, {
+            locations: ['query']
+        });
+
+        const filter = {
+            user: req.user._id
+        };
+
+        if (searchData.department) {
+            filter.department = {
+                $regex: escapeRegex(searchData.department),
+                $options: 'i'
+            };
+        }
+
+        if (searchData.position) {
+            filter.position = {
+                $regex: escapeRegex(searchData.position),
+                $options: 'i'
+            };
+        }
+
+        const employees = await Employee.find(filter);
+
+        res.status(200).json({
+            employees: employees
+        });
+
+    } catch (error) {
+        console.error('Search employees failed:', error.message);
+        res.status(500).json({
+            message: 'Server error'
+        });
     }
 };
 
@@ -158,6 +214,7 @@ const deleteEmployee = async (req, res) => {
 module.exports = {
     createEmployee,
     getEmployees,
+    searchEmployees,
     getEmployeeById,
     updateEmployee,
     deleteEmployee
