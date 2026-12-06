@@ -1,11 +1,14 @@
 
 const express = require('express');
 const { body, param, query } = require('express-validator');
+
 const authMiddleware = require('../middleware/authMiddleware');
+const searchValidation = require('../validators/searchValidator');
 
 const {
     createEmployee,
     getEmployees,
+    searchEmployees,
     getEmployeeById,
     updateEmployee,
     deleteEmployee
@@ -16,18 +19,39 @@ const router = express.Router();
 router.use(authMiddleware);
 
 const employeeValidation = [
-    body('first_name').isString().trim().isLength({ min: 1, max: 50 }),
-    body('last_name').isString().trim().isLength({ min: 1, max: 50 }),
-    body('email').isEmail().normalizeEmail(),
-    body('position').isString().trim().isLength({ min: 1, max: 100 }),
-    body('salary').isFloat({ min: 0 }),
-    body('date_of_joining').isISO8601({ strict: true }).toDate(),
-    body('department').isString().trim().isLength({ min: 1, max: 100 })
+    body('first_name')
+        .isString().trim().isLength({ min: 1, max: 50 }),
+
+    body('last_name')
+        .isString().trim().isLength({ min: 1, max: 50 }),
+
+    body('email')
+        .isEmail().normalizeEmail(),
+
+    body('position')
+        .isString().trim().isLength({ min: 1, max: 100 }),
+
+    body('salary')
+        .isFloat({ min: 0 }),
+
+    body('date_of_joining')
+        .isISO8601({ strict: true }).toDate(),
+
+    body('department')
+        .isString().trim().isLength({ min: 1, max: 100 })
 ];
 
 router.get('/employees', getEmployees);
 
-router.post('/employees', employeeValidation, createEmployee);
+router.get('/employees/search',
+    searchValidation,
+    searchEmployees
+);
+
+router.post('/employees',
+    employeeValidation,
+    createEmployee
+);
 
 router.get('/employees/:eid',
     param('eid').isMongoId(),
