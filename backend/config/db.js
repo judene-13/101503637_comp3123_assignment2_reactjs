@@ -3,10 +3,15 @@ const mongoose = require('mongoose');
 
 const connectDB = async () => {
     try {
-        await mongoose.connect(process.env.MONGODB_URI);
+        await mongoose.connect(process.env.MONGODB_URI, {
+            dbName: 'comp3123_assignment2'
+        });
+
         console.log('MongoDB connected successfully');
+        console.log('Database: comp3123_assignment2');
+
     } catch (error) {
-        console.log('MongoDB connection failed:', error.message);
+        console.error('MongoDB connection failed');
         process.exit(1);
     }
 };
