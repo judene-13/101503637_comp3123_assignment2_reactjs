@@ -1,0 +1,99 @@
+.employee-form {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+.form-section {
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #e0e5eb;
+}
+
+.form-section h2 {
+    font-size: 18px;
+    margin: 0 0 24px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 24px;
+}
+
+.form-full {
+    grid-column: 1 / -1;
+}
+
+.upload-section {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.upload-controls {
+    flex: 1;
+    min-width: 0;
+}
+
+.upload-controls small {
+    color: #657487;
+}
+
+.upload-controls input {
+    margin-bottom: 8px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+}
+
+.secondary-button {
+    background: white;
+    color: #182230;
+    border: 1px solid #ccd4df;
+}
+
+.danger-button {
+    background: #b91c1c;
+    color: white;
+    font-weight: bold;
+}
+
+.danger-button:hover:not(:disabled) {
+    background: #991b1b;
+}
+
+.delete-button {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    padding: 7px 12px;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .employee-form {
+        padding: 20px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .upload-section {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .upload-controls {
+        width: 100%;
+    }
+
+    .form-actions {
+        flex-wrap: wrap;
+    }
+}

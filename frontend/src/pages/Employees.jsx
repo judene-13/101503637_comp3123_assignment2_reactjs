@@ -1,18 +1,29 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { getEmployees } from '../api/employeeApi';
+
+import {
+    getEmployees,
+    deleteEmployee
+} from '../api/employeeApi';
+
 import { getErrorMessage } from '../utils/errorMessage';
 import { formatSalary } from '../utils/formatters';
 import ProfilePicture from '../components/ProfilePicture';
 
 import '../styles/employees.css';
+import '../styles/forms.css';
 
 function Employees() {
     const [employees, setEmployees] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [deleting, setDeleting] = useState(null);
 
     const location = useLocation();
+
+    const [message, setMessage] = useState(
+        location.state?.message || ''
+    );
 
     useEffect(() => {
         let active = true;
@@ -42,16 +53,48 @@ function Employees() {
         };
     }, []);
 
+    const handleDelete = async (employee) => {
+        const confirmed = window.confirm(
+            `Are you sure you want to delete ${employee.first_name} ${employee.last_name}?`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        setDeleting(employee._id);
+        setError('');
+        setMessage('');
+
+        try {
+            await deleteEmployee(employee._id);
+
+            setEmployees(current =>
+                current.filter(item => item._id !== employee._id)
+            );
+
+            setMessage('Employee deleted successfully.');
+        } catch (error) {
+            setError(getErrorMessage(error));
+        } finally {
+            setDeleting(null);
+        }
+    };
+
     const departmentCount = new Set(
-        employees.map((employee) => employee.department)
+        employees.map(employee => employee.department)
     ).size;
 
     return (
         <main className="page-container">
             <div className="page-header">
                 <div>
-                    <div className="section-label">WORKFORCE MANAGEMENT</div>
+                    <div className="section-label">
+                        WORKFORCE MANAGEMENT
+                    </div>
+
                     <h1>Employees</h1>
+
                     <p className="muted">
                         View and manage your employee directory.
                     </p>
@@ -65,9 +108,9 @@ function Employees() {
                 </Link>
             </div>
 
-            {location.state?.message && (
+            {message && (
                 <p className="success-message" role="status">
-                    {location.state.message}
+                    {message}
                 </p>
             )}
 
@@ -77,7 +120,7 @@ function Employees() {
                 </p>
             )}
 
-            {!loading && !error && (
+            {!loading && (
                 <div className="stats-grid">
                     <div className="stat-card">
                         <p>Total Employees</p>
@@ -106,9 +149,10 @@ function Employees() {
                     <p className="empty-state" role="status">
                         Loading employees...
                     </p>
-                ) : error ? (
+                ) : employees.length === 0 && error ? (
                     <div className="empty-state">
                         <p>Unable to load employees.</p>
+
                         <button
                             className="primary-button"
                             onClick={() => window.location.reload()}
@@ -120,6 +164,7 @@ function Employees() {
                     <div className="empty-state">
                         <h3>No employees yet</h3>
                         <p>Add your first employee to get started.</p>
+
                         <Link
                             to="/employees/add"
                             className="primary-button action-link"
@@ -141,7 +186,7 @@ function Employees() {
                             </thead>
 
                             <tbody>
-                                {employees.map((employee) => (
+                                {employees.map(employee => (
                                     <tr key={employee._id}>
                                         <td>
                                             <div className="employee-name">
@@ -155,7 +200,10 @@ function Employees() {
                                                         {employee.first_name}{' '}
                                                         {employee.last_name}
                                                     </strong>
-                                                    <small>{employee.email}</small>
+
+                                                    <small>
+                                                        {employee.email}
+                                                    </small>
                                                 </div>
                                             </div>
                                         </td>
@@ -187,6 +235,16 @@ function Employees() {
                                                 >
                                                     Edit
                                                 </Link>
+
+                                                <button
+                                                    className="delete-button"
+                                                    disabled={deleting !== null}
+                                                    onClick={() => handleDelete(employee)}
+                                                >
+                                                    {deleting === employee._id
+                                                        ? 'Deleting...'
+                                                        : 'Delete'}
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>

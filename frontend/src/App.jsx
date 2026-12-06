@@ -13,9 +13,12 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Employees from './pages/Employees';
 import EmployeeDetails from './pages/EmployeeDetails';
+import AddEmployee from './pages/AddEmployee';
+import EditEmployee from './pages/EditEmployee';
 import NotFound from './pages/NotFound';
 
 import './styles/main.css';
+import './styles/employees.css';
 
 function App() {
     return (
@@ -40,11 +43,7 @@ function App() {
 
                         <Route
                             path="/employees/add"
-                            element={
-                                <div className="page-container">
-                                    <h1>Add Employee</h1>
-                                </div>
-                            }
+                            element={<AddEmployee />}
                         />
 
                         <Route
@@ -54,11 +53,7 @@ function App() {
 
                         <Route
                             path="/employees/:id/edit"
-                            element={
-                                <div className="page-container">
-                                    <h1>Edit Employee</h1>
-                                </div>
-                            }
+                            element={<EditEmployee />}
                         />
                     </Route>
 
