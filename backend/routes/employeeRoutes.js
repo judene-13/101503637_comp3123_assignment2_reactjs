@@ -4,6 +4,7 @@ const { body, param, query } = require('express-validator');
 
 const authMiddleware = require('../middleware/authMiddleware');
 const searchValidation = require('../validators/searchValidator');
+const { uploadPicture } = require('../middleware/uploadMiddleware');
 
 const {
     createEmployee,
@@ -32,7 +33,7 @@ const employeeValidation = [
         .isString().trim().isLength({ min: 1, max: 100 }),
 
     body('salary')
-        .isFloat({ min: 0 }),
+        .isFloat({ min: 0 }).toFloat(),
 
     body('date_of_joining')
         .isISO8601({ strict: true }).toDate(),
@@ -49,6 +50,7 @@ router.get('/employees/search',
 );
 
 router.post('/employees',
+    uploadPicture,
     employeeValidation,
     createEmployee
 );
@@ -60,6 +62,7 @@ router.get('/employees/:eid',
 
 router.put('/employees/:eid',
     param('eid').isMongoId(),
+    uploadPicture,
     employeeValidation,
     updateEmployee
 );

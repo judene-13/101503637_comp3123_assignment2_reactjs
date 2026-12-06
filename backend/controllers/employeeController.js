@@ -1,15 +1,16 @@
 
 const Employee = require('../models/Employee');
-const {
-    validationResult,
-    matchedData
-} = require('express-validator');
+const { validationResult, matchedData } = require('express-validator');
+const { savePicture } = require('../middleware/uploadMiddleware');
+const { deletePicture } = require('../utils/imageUtils');
 
 const escapeRegex = (text) => {
     return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 };
 
 const createEmployee = async (req, res) => {
+    let picturePath = '';
+
     try {
         const errors = validationResult(req);
 
@@ -24,8 +25,13 @@ const createEmployee = async (req, res) => {
             locations: ['body']
         });
 
+        if (req.file) {
+            picturePath = await savePicture(req.file);
+        }
+
         const employee = new Employee({
             ...employeeData,
+            profile_picture: picturePath,
             user: req.user._id
         });
 
@@ -37,8 +43,12 @@ const createEmployee = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Create employee failed:', error.message);
-        res.status(500).json({ message: 'Server error' });
+        await deletePicture(picturePath);
+
+        console.error('Create employee failed');
+        res.status(500).json({
+            message: 'Server error'
+        });
     }
 };
 
@@ -53,8 +63,10 @@ const getEmployees = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Get employees failed:', error.message);
-        res.status(500).json({ message: 'Server error' });
+        console.error('Get employees failed');
+        res.status(500).json({
+            message: 'Server error'
+        });
     }
 };
 
@@ -98,7 +110,7 @@ const searchEmployees = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Search employees failed:', error.message);
+        console.error('Search employees failed');
         res.status(500).json({
             message: 'Server error'
         });
@@ -132,12 +144,16 @@ const getEmployeeById = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Get employee failed:', error.message);
-        res.status(500).json({ message: 'Server error' });
+        console.error('Get employee failed');
+        res.status(500).json({
+            message: 'Server error'
+        });
     }
 };
 
 const updateEmployee = async (req, res) => {
+    let newPicture = '';
+
     try {
         const errors = validationResult(req);
 
@@ -148,26 +164,34 @@ const updateEmployee = async (req, res) => {
             });
         }
 
-        const employeeData = matchedData(req, {
-            locations: ['body']
+        const employee = await Employee.findOne({
+            _id: req.params.eid,
+            user: req.user._id
         });
-
-        const employee = await Employee.findOneAndUpdate(
-            {
-                _id: req.params.eid,
-                user: req.user._id
-            },
-            { $set: employeeData },
-            {
-                new: true,
-                runValidators: true
-            }
-        );
 
         if (!employee) {
             return res.status(404).json({
                 message: 'Employee not found'
             });
+        }
+
+        const employeeData = matchedData(req, {
+            locations: ['body']
+        });
+
+        const oldPicture = employee.profile_picture;
+
+        if (req.file) {
+            newPicture = await savePicture(req.file);
+            employeeData.profile_picture = newPicture;
+        }
+
+        Object.assign(employee, employeeData);
+
+        await employee.save();
+
+        if (newPicture && oldPicture) {
+            await deletePicture(oldPicture);
         }
 
         res.status(200).json({
@@ -176,8 +200,12 @@ const updateEmployee = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Update employee failed:', error.message);
-        res.status(500).json({ message: 'Server error' });
+        await deletePicture(newPicture);
+
+        console.error('Update employee failed');
+        res.status(500).json({
+            message: 'Server error'
+        });
     }
 };
 
@@ -203,11 +231,15 @@ const deleteEmployee = async (req, res) => {
             });
         }
 
+        await deletePicture(employee.profile_picture);
+
         res.status(204).send();
 
     } catch (error) {
-        console.error('Delete employee failed:', error.message);
-        res.status(500).json({ message: 'Server error' });
+        console.error('Delete employee failed');
+        res.status(500).json({
+            message: 'Server error'
+        });
     }
 };
 
