@@ -1,14 +1,29 @@
-
+# Dependencies
 node_modules/
+
+# Environment variables
 .env
 .env.*
 !.env.example
+
+# Build files
 dist/
 build/
+coverage/
+
+# Application logs
 logs/
 *.log
+
+# Uploaded employee pictures
 uploads/*
 !uploads/.gitkeep
-.DS_Store
+
+# Editor and system files
 .vscode/
-coverage/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Project archives
+*.zip

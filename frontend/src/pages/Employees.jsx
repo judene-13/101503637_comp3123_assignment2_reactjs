@@ -3,7 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 
 import {
     getEmployees,
-    deleteEmployee
+    deleteEmployee,
+    searchEmployees
 } from '../api/employeeApi';
 
 import { getErrorMessage } from '../utils/errorMessage';
@@ -12,12 +13,17 @@ import ProfilePicture from '../components/ProfilePicture';
 
 import '../styles/employees.css';
 import '../styles/forms.css';
+import '../styles/search.css';
 
 function Employees() {
     const [employees, setEmployees] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [deleting, setDeleting] = useState(null);
+
+    const [department, setDepartment] = useState('');
+    const [position, setPosition] = useState('');
+    const [searching, setSearching] = useState(false);
 
     const location = useLocation();
 
@@ -52,6 +58,59 @@ function Employees() {
             active = false;
         };
     }, []);
+
+    const handleSearch = async (event) => {
+        event.preventDefault();
+
+        const filters = {};
+
+        if (department.trim()) {
+            filters.department = department.trim();
+        }
+
+        if (position.trim()) {
+            filters.position = position.trim();
+        }
+
+        if (Object.keys(filters).length === 0) {
+            setError('Enter a department or position to search.');
+            return;
+        }
+
+        setLoading(true);
+        setError('');
+        setMessage('');
+
+        try {
+            const data = await searchEmployees(filters);
+
+            setEmployees(data);
+            setSearching(true);
+        } catch (error) {
+            setError(getErrorMessage(error));
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleClear = async () => {
+        setDepartment('');
+        setPosition('');
+        setLoading(true);
+        setError('');
+        setMessage('');
+
+        try {
+            const data = await getEmployees();
+
+            setEmployees(data);
+            setSearching(false);
+        } catch (error) {
+            setError(getErrorMessage(error));
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const handleDelete = async (employee) => {
         const confirmed = window.confirm(
@@ -120,7 +179,7 @@ function Employees() {
                 </p>
             )}
 
-            {!loading && (
+            {!loading && !searching && !error && (
                 <div className="stats-grid">
                     <div className="stat-card">
                         <p>Total Employees</p>
@@ -139,10 +198,77 @@ function Employees() {
                 </div>
             )}
 
+            <section className="content-card search-card">
+                <h2>Search Employees</h2>
+
+                <form
+                    className="search-form"
+                    onSubmit={handleSearch}
+                >
+                    <div className="search-field">
+                        <label htmlFor="department">
+                            Department
+                        </label>
+
+                        <input
+                            id="department"
+                            value={department}
+                            onChange={(event) =>
+                                setDepartment(event.target.value)
+                            }
+                            placeholder="e.g. Engineering"
+                            maxLength={100}
+                        />
+                    </div>
+
+                    <div className="search-field">
+                        <label htmlFor="position">
+                            Position
+                        </label>
+
+                        <input
+                            id="position"
+                            value={position}
+                            onChange={(event) =>
+                                setPosition(event.target.value)
+                            }
+                            placeholder="e.g. Developer"
+                            maxLength={100}
+                        />
+                    </div>
+
+                    <div className="search-buttons">
+                        <button
+                            type="submit"
+                            className="primary-button"
+                            disabled={loading || deleting !== null}
+                        >
+                            Search
+                        </button>
+
+                        <button
+                            type="button"
+                            className="secondary-button"
+                            onClick={handleClear}
+                            disabled={loading || deleting !== null}
+                        >
+                            Clear
+                        </button>
+                    </div>
+                </form>
+            </section>
+
             <section className="content-card">
                 <div className="card-heading">
-                    <h2>Employee Directory</h2>
-                    <span>{employees.length} employees</span>
+                    <h2>
+                        {searching
+                            ? 'Search Results'
+                            : 'Employee Directory'}
+                    </h2>
+
+                    <span role="status">
+                        {employees.length} employees
+                    </span>
                 </div>
 
                 {loading ? (
@@ -151,26 +277,44 @@ function Employees() {
                     </p>
                 ) : employees.length === 0 && error ? (
                     <div className="empty-state">
-                        <p>Unable to load employees.</p>
+                        <p>Unable to display employees.</p>
 
                         <button
                             className="primary-button"
-                            onClick={() => window.location.reload()}
+                            onClick={handleClear}
                         >
                             Try Again
                         </button>
                     </div>
                 ) : employees.length === 0 ? (
                     <div className="empty-state">
-                        <h3>No employees yet</h3>
-                        <p>Add your first employee to get started.</p>
+                        <h3>
+                            {searching
+                                ? 'No matching employees'
+                                : 'No employees yet'}
+                        </h3>
 
-                        <Link
-                            to="/employees/add"
-                            className="primary-button action-link"
-                        >
-                            Add Employee
-                        </Link>
+                        <p>
+                            {searching
+                                ? 'Try searching with different keywords.'
+                                : 'Add your first employee to get started.'}
+                        </p>
+
+                        {searching ? (
+                            <button
+                                className="secondary-button"
+                                onClick={handleClear}
+                            >
+                                Clear Search
+                            </button>
+                        ) : (
+                            <Link
+                                to="/employees/add"
+                                className="primary-button action-link"
+                            >
+                                Add Employee
+                            </Link>
+                        )}
                     </div>
                 ) : (
                     <div className="table-wrapper">
@@ -239,7 +383,9 @@ function Employees() {
                                                 <button
                                                     className="delete-button"
                                                     disabled={deleting !== null}
-                                                    onClick={() => handleDelete(employee)}
+                                                    onClick={() =>
+                                                        handleDelete(employee)
+                                                    }
                                                 >
                                                     {deleting === employee._id
                                                         ? 'Deleting...'
@@ -254,6 +400,10 @@ function Employees() {
                     </div>
                 )}
             </section>
+
+            <footer className="app-footer">
+                EmployeeHub | COMP3123 Assignment 2
+            </footer>
         </main>
     );
 }

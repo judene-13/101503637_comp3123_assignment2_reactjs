@@ -1,0 +1,57 @@
+.search-card {
+    padding: 25px;
+    margin-bottom: 24px;
+}
+
+.search-card h2 {
+    font-size: 19px;
+    letter-spacing: -0.5px;
+    margin: 0 0 22px;
+}
+
+.search-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+}
+
+.search-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.search-field input {
+    margin-bottom: 0;
+}
+
+.search-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.search-buttons button {
+    min-height: 46px;
+}
+
+.app-footer {
+    text-align: center;
+    padding: 35px 10px 15px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.5px;
+}
+
+@media (max-width: 750px) {
+    .search-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-buttons button {
+        flex: 1;
+    }
+
+    .search-card {
+        padding: 18px;
+    }
+}
